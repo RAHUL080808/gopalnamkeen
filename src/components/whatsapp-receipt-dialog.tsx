@@ -19,17 +19,24 @@ export function WhatsAppReceiptDialog({ open, onOpenChange, phone, shopName, amo
   const valid = digits.length === 10 || (digits.length === 12 && digits.startsWith("91"));
   const date = new Date(paidAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
   const message = [
-    "भुगतान प्राप्ति की सूचना – Gopal Namkeen",
+    "*GOPAL NAMKEEN*",
+    "━━━━━━━━━━━━━━━━━━",
     "",
-    `${shopName} जी,`,
+    "🙏 *भुगतान प्राप्ति की सूचना*",
     "",
-    `आपका ${inr(amount)} का भुगतान हमें प्राप्त हो गया है।`,
-    `भुगतान का माध्यम: ${modeLabel(mode as any)}`,
+    `नमस्कार ${shopName} जी,`,
+    "",
+    "SAI SINDHU ENTERPRISES की ओर से आपको सूचित किया जाता है कि आपका भुगतान हमें प्राप्त हो गया है।",
+    "",
+    "*भुगतान विवरण:*",
+    `राशि: ${inr(amount)}`,
+    `माध्यम: ${modeLabel(mode as any)}`,
     `दिनांक: ${date}`,
-    `बाकी बकाया राशि: ${inr(outstanding)}`,
+    `शेष बकाया राशि: ${inr(outstanding)}`,
     "",
-    "आपके भुगतान के लिए धन्यवाद।",
-    "– Gopal Namkeen",
+    "आपके विश्वास और सहयोग के लिए बहुत-बहुत धन्यवाद।",
+    "",
+    "*SAI SINDHU ENTERPRISES*",
   ].join("\n");
   const url = valid ? `https://wa.me/${number}?text=${encodeURIComponent(message)}` : "";
 
