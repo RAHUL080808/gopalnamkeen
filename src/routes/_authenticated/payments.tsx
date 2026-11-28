@@ -13,6 +13,8 @@ import { pageMeta } from "@/lib/page-meta";
 import { meQuery } from "@/lib/session";
 import { PaymentDateDialog } from "@/components/payment-date-dialog";
 import { PaymentModeDialog } from "@/components/payment-mode-dialog";
+import { Trash2 } from "lucide-react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
 export const Route = createFileRoute("/_authenticated/payments")({
   validateSearch: z.object({ tab: z.enum(["all", "corrections"]).optional() }),
@@ -43,6 +45,23 @@ function AllPayments() {
   const { data: me } = useQuery(meQuery);
   const [dateEdit, setDateEdit] = useState<null | { id: string; paid_at: string }>(null);
   const [modeEdit, setModeEdit] = useState<null | { id: string; mode: string }>(null);
+  const [deleteAdvanceId, setDeleteAdvanceId] = useState<string | null>(null);
+  const qc = useQueryClient();
+  const deleteAdvance = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await (supabase.rpc as any)("owner_delete_advance_payment", {
+        _payment_id: id,
+        _reason: "Owner deleted advance payment",
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Advance payment deleted; bill balances recalculated");
+      setDeleteAdvanceId(null);
+      qc.invalidateQueries();
+    },
+    onError: (error) => toast.error((error as Error).message),
+  });
   const { data = [] } = useQuery({
     queryKey: ["all-payments"],
     queryFn: async () => (await supabase.from("payments").select("*, shops(name), bills(bill_number), payment_allocations(amount, bills(bill_number))").order("paid_at", { ascending: false }).limit(500)).data ?? [],
@@ -69,11 +88,23 @@ function AllPayments() {
           {(p as any).remarks && <div className="mt-2 text-xs text-muted-foreground">Remark: {(p as any).remarks}</div>}
           <div className="mt-3 flex items-center justify-between border-t border-border/60 pt-3 text-[11px] text-muted-foreground">
             <span className="min-w-0 truncate capitalize">{p.employee_name} · {p.employee_role}</span>
-            <div className="flex shrink-0 items-center gap-2"><span>{fmtDateTime(p.paid_at)}</span>{me?.role === "owner" && <>{!p.is_void && <Button size="sm" variant="outline" className="h-7 px-2 text-[11px]" onClick={() => setModeEdit({ id: p.id, mode: p.mode })}>Edit type</Button>}<Button size="sm" variant="outline" className="h-7 px-2 text-[11px]" onClick={() => setDateEdit({ id: p.id, paid_at: p.paid_at })}>Edit date</Button></>}</div>
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-2"><span>{fmtDateTime(p.paid_at)}</span>{me?.role === "owner" && <>{!p.is_void && <Button size="sm" variant="outline" className="h-7 px-2 text-[11px]" onClick={() => setModeEdit({ id: p.id, mode: p.mode })}>Edit type</Button>}<Button size="sm" variant="outline" className="h-7 px-2 text-[11px]" onClick={() => setDateEdit({ id: p.id, paid_at: p.paid_at })}>Edit date</Button>{p.bill_id === null && !p.is_void && <Button size="sm" variant="destructive" className="h-7 px-2 text-[11px]" onClick={() => setDeleteAdvanceId(p.id)}><Trash2 className="mr-1 h-3 w-3" />Delete advance</Button>}</>}</div>
           </div>
         </Card>
       ))}
       {dateEdit && <PaymentDateDialog paymentId={dateEdit.id} paidAt={dateEdit.paid_at} onClose={() => setDateEdit(null)} />}
+      {deleteAdvanceId && <AlertDialog open={!!deleteAdvanceId} onOpenChange={open => !open && !deleteAdvance.isPending && setDeleteAdvanceId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this advance payment?</AlertDialogTitle>
+            <AlertDialogDescription>This payment will be marked deleted, not erased. Its allocations will stop reducing bill outstanding balances, and every affected bill will be recalculated. The original payment and allocation history will be retained.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleteAdvance.isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogAction disabled={deleteAdvance.isPending} onClick={() => deleteAdvance.mutate(deleteAdvanceId)}>{deleteAdvance.isPending ? "Deleting…" : "Yes, delete payment"}</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>}
       {modeEdit && <PaymentModeDialog paymentId={modeEdit.id} currentMode={modeEdit.mode} onClose={() => setModeEdit(null)} />}
     </div>
   );
