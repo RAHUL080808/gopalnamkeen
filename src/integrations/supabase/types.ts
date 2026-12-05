@@ -14,6 +14,101 @@ export type Database = {
   }
   public: {
     Tables: {
+      advance_payment_void_history: {
+        Row: {
+          allocations: NonNullable<Json>
+          amount: number
+          id: string
+          payment_id: string
+          reason: string
+          shop_id: string
+          voided_at: string
+          voided_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          allocations?: NonNullable<Json>
+          amount: number
+          id?: string
+          payment_id: string
+          reason: string
+          shop_id: string
+          voided_at?: string
+          voided_by: string
+        }
+        Update: {
+          allocations?: NonNullable<Json>
+          amount?: number
+          id?: string
+          payment_id?: string
+          reason?: string
+          shop_id?: string
+          voided_at?: string
+          voided_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "advance_payment_void_history_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "advance_payment_void_history_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      audit_logs: {
+        Row: {
+          action: string
+          actor_email: string | null
+          actor_id: string | null
+          actor_name: string | null
+          changed_fields: NonNullable<Json>
+          entity_id: string | null
+          entity_label: string | null
+          entity_type: string
+          event_at: string
+          id: string
+          new_data: Json | null
+          old_data: Json | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_email?: string | null
+          actor_id?: string | null
+          actor_name?: string | null
+          changed_fields?: NonNullable<Json>
+          entity_id?: string | null
+          entity_label?: string | null
+          entity_type: string
+          event_at?: string
+          id?: string
+          new_data?: Json | null
+          old_data?: Json | null
+        }
+        Update: {
+          action?: string
+          actor_email?: string | null
+          actor_id?: string | null
+          actor_name?: string | null
+          changed_fields?: NonNullable<Json>
+          entity_id?: string | null
+          entity_label?: string | null
+          entity_type?: string
+          event_at?: string
+          id?: string
+          new_data?: Json | null
+          old_data?: Json | null
+        }
+        Relationships: []
+      }
       bill_amount_edit_history: {
         Row: {
           bill_id: string | null
@@ -23,6 +118,7 @@ export type Database = {
           new_amount: number
           old_amount: number
         }
+        ComputedFields: never
         Insert: {
           bill_id?: string | null
           edited_at?: string
@@ -59,50 +155,51 @@ export type Database = {
           created_by: string | null
           id: string
           is_returned: boolean
+          notes: string | null
+          paid_amount: number
           return_category: string | null
           return_reason: string | null
           returned_at: string | null
           returned_by: string | null
-          notes: string | null
-          paid_amount: number
           shop_id: string
           status: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
-          balance?: number | null
+          balance?: never
           bill_date?: string
           bill_number?: string
           created_at?: string
           created_by?: string | null
           id?: string
           is_returned?: boolean
+          notes?: string | null
+          paid_amount?: number
           return_category?: string | null
           return_reason?: string | null
           returned_at?: string | null
           returned_by?: string | null
-          notes?: string | null
-          paid_amount?: number
           shop_id: string
-          status?: string | null
+          status?: never
         }
         Update: {
           amount?: number
-          balance?: number | null
+          balance?: never
           bill_date?: string
           bill_number?: string
           created_at?: string
           created_by?: string | null
           id?: string
           is_returned?: boolean
+          notes?: string | null
+          paid_amount?: number
           return_category?: string | null
           return_reason?: string | null
           returned_at?: string | null
           returned_by?: string | null
-          notes?: string | null
-          paid_amount?: number
           shop_id?: string
-          status?: string | null
+          status?: never
         }
         Relationships: [
           {
@@ -123,6 +220,7 @@ export type Database = {
           id: string
           visit_date: string
         }
+        ComputedFields: never
         Insert: {
           bill_date: string
           bill_id: string
@@ -160,6 +258,7 @@ export type Database = {
           transferred_at: string
           transferred_by: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           id?: string
@@ -213,6 +312,7 @@ export type Database = {
           id: string
           payment_id: string
         }
+        ComputedFields: never
         Insert: {
           allocated_by?: string | null
           amount: number
@@ -261,6 +361,7 @@ export type Database = {
           status: Database["public"]["Enums"]["correction_status"]
           void_payment: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -299,41 +400,6 @@ export type Database = {
           },
         ]
       }
-      payment_mode_edit_history: {
-        Row: {
-          edited_at: string
-          edited_by: string
-          id: string
-          new_mode: Database["public"]["Enums"]["payment_mode"]
-          old_mode: Database["public"]["Enums"]["payment_mode"]
-          payment_id: string
-        }
-        Insert: {
-          edited_at?: string
-          edited_by: string
-          id?: string
-          new_mode: Database["public"]["Enums"]["payment_mode"]
-          old_mode: Database["public"]["Enums"]["payment_mode"]
-          payment_id: string
-        }
-        Update: {
-          edited_at?: string
-          edited_by?: string
-          id?: string
-          new_mode?: Database["public"]["Enums"]["payment_mode"]
-          old_mode?: Database["public"]["Enums"]["payment_mode"]
-          payment_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "payment_mode_edit_history_payment_id_fkey"
-            columns: ["payment_id"]
-            isOneToOne: false
-            referencedRelation: "payments"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       payment_date_edit_history: {
         Row: {
           edited_at: string
@@ -343,6 +409,7 @@ export type Database = {
           old_paid_at: string
           payment_id: string | null
         }
+        ComputedFields: never
         Insert: {
           edited_at?: string
           edited_by: string
@@ -369,6 +436,42 @@ export type Database = {
           },
         ]
       }
+      payment_mode_edit_history: {
+        Row: {
+          edited_at: string
+          edited_by: string
+          id: string
+          new_mode: Database["public"]["Enums"]["payment_mode"]
+          old_mode: Database["public"]["Enums"]["payment_mode"]
+          payment_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          edited_at?: string
+          edited_by: string
+          id?: string
+          new_mode: Database["public"]["Enums"]["payment_mode"]
+          old_mode: Database["public"]["Enums"]["payment_mode"]
+          payment_id: string
+        }
+        Update: {
+          edited_at?: string
+          edited_by?: string
+          id?: string
+          new_mode?: Database["public"]["Enums"]["payment_mode"]
+          old_mode?: Database["public"]["Enums"]["payment_mode"]
+          payment_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_mode_edit_history_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payments: {
         Row: {
           amount: number
@@ -385,6 +488,7 @@ export type Database = {
           remarks: string | null
           shop_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           bill_id?: string | null
@@ -439,6 +543,7 @@ export type Database = {
           id: string
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           full_name?: string
@@ -467,6 +572,7 @@ export type Database = {
           phone: string | null
           shop_name: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           area?: string | null
@@ -501,6 +607,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -559,11 +666,19 @@ export type Database = {
       }
       import_shops: { Args: { _rows: Json }; Returns: Json }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
+      owner_delete_advance_payment: {
+        Args: { _payment_id: string; _reason?: string }
+        Returns: undefined
+      }
       owner_delete_bill_with_payments: {
         Args: { _bill_id: string }
         Returns: undefined
       }
-      owner_exists: { Args: never; Returns: boolean }
+      owner_exists: { Args: Record<PropertyKey, never>; Returns: boolean }
+      owner_return_bill: {
+        Args: { _bill_id: string; _category: string; _reason: string }
+        Returns: undefined
+      }
       owner_transfer_bill_payment: {
         Args: {
           _amount: number
@@ -576,6 +691,13 @@ export type Database = {
       }
       owner_update_payment_date: {
         Args: { _paid_at: string; _payment_id: string }
+        Returns: undefined
+      }
+      owner_update_payment_mode: {
+        Args: {
+          _new_mode: Database["public"]["Enums"]["payment_mode"]
+          _payment_id: string
+        }
         Returns: undefined
       }
       recalc_bill: { Args: { _bill_id: string }; Returns: undefined }
