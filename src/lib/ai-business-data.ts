@@ -133,7 +133,7 @@ export async function runAiTool(db: ReadClient, name: string, args: Row): Promis
         db.from("payments").select("amount,paid_at,employee_name,shops(name),payment_allocations(amount)").is("bill_id", null).eq("is_void", false).order("paid_at", { ascending: false }).limit(100),
       ]);
       if (c.error || u.error) throw new Error("Database read failed");
-      const without = (u.data ?? []).map((p: Row) => { const al = sum((p["payment_allocations"] as Row[]) ?? [], "amount"); return { shop: shopName(p), amount: num(p["amount"]), allocated: al, unallocated: num(Number(p["amount"]) - al), paid_at: p["paid_at"], employee: p["employee_name"] }; });
+      const without = ((u.data ?? []) as Row[]).map((p) => { const al = sum((p["payment_allocations"] as Row[]) ?? [], "amount"); return { shop: shopName(p), amount: num(p["amount"]), allocated: al, unallocated: num(Number(p["amount"]) - al), paid_at: p["paid_at"], employee: p["employee_name"] }; });
       return { correction_requests: c.data, without_bill_payments: without, total_unallocated: num(without.reduce((s, x) => s + x.unallocated, 0)) };
     }
     default:
